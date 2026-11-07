@@ -1,0 +1,50 @@
+[
+  {
+    "Modèle": "Naive Bayes (TF-IDF)",
+    "Jeu": "validation",
+    "accuracy": 0.8682634730538922,
+    "precision_macro": 0.8946915968192564,
+    "recall_macro": 0.8418016005955704,
+    "f1_macro": 0.8552916617432746
+  },
+  {
+    "Modèle": "Naive Bayes (TF-IDF)",
+    "Jeu": "test",
+    "accuracy": 0.8686567164179104,
+    "precision_macro": 0.8984016286927141,
+    "recall_macro": 0.8406481481481481,
+    "f1_macro": 0.8549441032908203
+  },
+  {
+    "Modèle": "Régression logistique (TF-IDF)",
+    "Jeu": "validation",
+    "accuracy": 0.8652694610778443,
+    "precision_macro": 0.8811238000662033,
+    "recall_macro": 0.8428624604504003,
+    "f1_macro": 0.8539457957184642
+  },
+  {
+    "Modèle": "Régression logistique (TF-IDF)",
+    "Jeu": "test",
+    "accuracy": 0.8597014925373134,
+    "precision_macro": 0.87,
+    "recall_macro": 0.8391666666666666,
+    "f1_macro": 0.8487875150060025
+  },
+  {
+    "Modèle": "SVM linéaire (TF-IDF)",
+    "Jeu": "validation",
+    "accuracy": 0.8832335329341318,
+    "precision_macro": 0.8944658944658945,
+    "recall_macro": 0.8650846826726224,
+    "f1_macro": 0.874734341792724
+  },
+  {
+    "Modèle": "SVM linéaire (TF-IDF)",
+    "Jeu": "test",
+    "accuracy": 0.8895522388059701,
+    "precision_macro": 0.9038383838383839,
+    "recall_macro": 0.8701851851851852,
+    "f1_macro": 0.8809603841536615
+  }
+]

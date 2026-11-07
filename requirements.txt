@@ -1,0 +1,28 @@
+# PyTorch : sur CPU, installer d'abord
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+
+# NLP
+transformers==5.22.2
+datasets==5.1.0
+accelerate==1.15.0
+huggingface_hub==2.4.0
+
+# Données et modèles de référence
+pandas==3.1.1
+numpy==2.5.4
+openpyxl==3.1.5
+pyarrow==26.0.1
+scikit-learn==1.9.1
+
+# Visualisation et démo
+matplotlib==3.11.2
+seaborn==0.13.2
+gradio==6.31.0
+
+# Outils
+jupyter==1.1.1
+nbconvert==7.17.2
+ipykernel==7.4.0
+pytest==9.2.0
+ruff==0.17.4
