@@ -117,8 +117,19 @@ pytest
 
 ## Ce que j'ai appris
 
-_À compléter : choix techniques, difficultés rencontrées (variantes d'écriture, étiquettes bruitées,
-entraînement sur CPU), et ce que je ferais avec plus de données._
+- **Une base solide d'abord.** Le SVM sur TF-IDF (mots + n-grammes de caractères) atteint déjà 0,881 de F1 macro.
+  Sans cette référence, impossible de savoir si les 0,922 de DziriBERT valent les 46 minutes d'entraînement :
+  le gain réel est de 4 points.
+- **La normalisation compte autant que le modèle** : en darija, un même mot s'écrit de plusieurs façons
+  (`bzaf`, `bzzzaf`, `بزاف`). D'où la normalisation (`src/preprocessing.py`) et le TF-IDF qui combine mots et
+  n-grammes de caractères, plus robustes aux variantes d'écriture.
+- **Les données sont la vraie limite.** L'analyse des erreurs montre que plusieurs « erreurs » du modèle sont des
+  étiquettes discutables dans les jeux publics, et 99 % des commentaires annotés sont en écriture arabe : le score
+  ne dit rien de l'arabizi. D'où l'outil d'annotation et le guide, pour construire un jeu plus représentatif.
+- **Choisir la bonne métrique** : avec 40 % de positifs, l'accuracy flatte le modèle ; le F1 macro donne le même
+  poids aux deux classes.
+- **Surveiller la perte de validation**, pas seulement le score : elle remonte alors que le F1 progresse encore,
+  signe d'un modèle trop confiant. Avec 2 227 exemples, plus d'époques mèneraient au sur-apprentissage.
 
 ## Remerciements
 
@@ -127,8 +138,8 @@ Modèle : **DziriBERT** (Abdaoui et al., 2021).
 
 ## Auteur
 
-Ghofrane El Hadj Salah Fellah — Ingénieur d'État en informatique, génie logiciel (Université Constantine 2)
+Gofrane El-Hadj Salah Fellah — élève ingénieur en génie logiciel (5ᵉ année), Université Constantine 2 – Abdelhamid Mehri
 
 - GitHub : [salahfellah](https://github.com/salahfellah)
-- LinkedIn : Fellah Salah
+- LinkedIn : [salah-fellah](https://www.linkedin.com/in/salah-fellah)
 - Email : [eng.fellahsalah@gmail.com](mailto:eng.fellahsalah@gmail.com)

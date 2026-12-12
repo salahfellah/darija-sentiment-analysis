@@ -131,7 +131,7 @@ def main() -> None:
     history = [h for h in trainer.state.log_history if "eval_f1_macro" in h or "loss" in h]
     (reports / f"metrics_{short_name}.json").write_text(json.dumps(
         {"model": args.model, "test": scores, "best_epoch": best.best_epoch, "args": vars(args),
-         "history": history}, indent=2))
+         "history": history}, indent=2), encoding="utf-8")
     print(json.dumps(scores, indent=2))
 
 
