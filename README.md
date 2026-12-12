@@ -72,6 +72,17 @@ python -m src.annotate label --annotator salah  # interface d'annotation dans le
 python -m src.agreement salah annotateur2       # accord inter-annotateurs (kappa de Cohen)
 ```
 
+Pour mesurer ce que le jeu de test public ne voit pas, les 369 commentaires en lettres latines de l'échantillon
+(225 en arabizi, 102 en lettres latines, 42 mixtes) sont étiquetés à partir de suggestions pré-remplies par un grand modèle de langue (LLM),
+confirmées ou corrigées une par une ; la suggestion est conservée à côté du choix final. Les modèles sont ensuite
+évalués écriture par écriture ([`notebooks/03_ecritures_latines.ipynb`](notebooks/03_ecritures_latines.ipynb),
+à exécuter sur Google Colab) :
+
+```bash
+python -m src.annotate review --annotator salah --suggestions data/annotation/suggestions_latin.csv
+python -m src.eval_by_script --annotator salah  # F1 macro par écriture, DziriBERT et SVM TF-IDF
+```
+
 Les règles d'annotation sont dans [`data/annotation/GUIDE_ANNOTATION.md`](data/annotation/GUIDE_ANNOTATION.md).
 
 ## Démo

@@ -6,6 +6,11 @@
        python -m src.annotate label --annotator salah
    Chaque clic est enregistré immédiatement dans data/annotation/labels_<annotateur>.csv :
    on peut s'arrêter et reprendre à tout moment.
+3. Vérifier des étiquettes pré-remplies (par exemple pour les commentaires en lettres latines) :
+       python -m src.annotate review --annotator salah --suggestions data/annotation/suggestions_latin.csv
+   Seuls les commentaires du fichier de suggestions sont présentés ; la suggestion est affichée et
+   l'annotateur la confirme ou la corrige. La suggestion est conservée à côté du choix final,
+   ce qui permet de mesurer combien de suggestions ont été corrigées.
 
 Le guide d'annotation est dans data/annotation/GUIDE_ANNOTATION.md.
 """
@@ -41,27 +46,44 @@ def sample(n: int) -> pd.DataFrame:
     return out
 
 
-def label(annotator: str) -> None:
+def load_suggestions(path) -> pd.DataFrame:
+    """Lit un fichier de suggestions (colonnes comment_id, suggestion) et vérifie les étiquettes."""
+    suggestions = pd.read_csv(path)
+    unknown = set(suggestions["suggestion"]) - set(CHOICES)
+    if unknown:
+        raise ValueError(f"Étiquettes inconnues dans {path} : {sorted(unknown)}")
+    return suggestions
+
+
+def label(annotator: str, suggestions_file=None) -> None:
     import gradio as gr
 
     todo = pd.read_csv(SAMPLE_FILE)
+    suggestion_of = {}
+    if suggestions_file:
+        suggestions = load_suggestions(suggestions_file)
+        todo = todo[todo["comment_id"].isin(suggestions["comment_id"])]
+        suggestion_of = dict(zip(suggestions["comment_id"], suggestions["suggestion"]))
     labels_file = DATA_ANNOTATION / f"labels_{annotator}.csv"
     done = pd.read_csv(labels_file) if labels_file.exists() else pd.DataFrame(
-        columns=["comment_id", "label", "annotator", "timestamp"])
+        columns=["comment_id", "label", "annotator", "timestamp", "suggestion"])
 
     def next_item():
         remaining = todo[~todo["comment_id"].isin(done["comment_id"])]
-        progress = f"{len(done)} / {len(todo)} annotés"
+        progress = f"{int(todo['comment_id'].isin(done['comment_id']).sum())} / {len(todo)} annotés"
         if remaining.empty:
-            return "", "Terminé, merci !", progress
+            return "", "Terminé, merci !", progress, ""
         row = remaining.iloc[0]
-        return row["comment_id"], row["comment_text"], progress
+        hint = suggestion_of.get(row["comment_id"], "")
+        hint = f"Suggestion : **{hint}** — à confirmer ou corriger" if hint else ""
+        return row["comment_id"], row["comment_text"], progress, hint
 
     def save(comment_id, choice):
         nonlocal done
         if comment_id:
             row = {"comment_id": comment_id, "label": choice, "annotator": annotator,
-                   "timestamp": datetime.now().isoformat(timespec="seconds")}
+                   "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
+                   "suggestion": suggestion_of.get(comment_id, "")}
             done = pd.concat([done, pd.DataFrame([row])], ignore_index=True)
             done.to_csv(labels_file, index=False)
         return next_item()
@@ -78,7 +100,8 @@ def label(annotator: str) -> None:
                     "(voir GUIDE_ANNOTATION.md).")
         progress = gr.Markdown()
         comment_id = gr.Textbox(visible=False)
-        text = gr.Textbox(label="Commentaire", lines=5, interactive=False, rtl=True)
+        text = gr.Textbox(label="Commentaire", lines=5, interactive=False, rtl=not suggestion_of)
+        hint = gr.Markdown()
         with gr.Row():
             buttons = [gr.Button(choice, variant="primary" if i < 3 else "secondary")
                        for i, choice in enumerate(CHOICES)]
@@ -86,9 +109,9 @@ def label(annotator: str) -> None:
 
         for button, choice in zip(buttons, CHOICES):
             button.click(lambda cid, c=choice: save(cid, c), inputs=comment_id,
-                         outputs=[comment_id, text, progress])
-        back.click(undo, outputs=[comment_id, text, progress])
-        ui.load(next_item, outputs=[comment_id, text, progress])
+                         outputs=[comment_id, text, progress, hint])
+        back.click(undo, outputs=[comment_id, text, progress, hint])
+        ui.load(next_item, outputs=[comment_id, text, progress, hint])
 
     ui.launch(inbrowser=True)
 
@@ -100,11 +123,16 @@ def main() -> None:
     p_sample.add_argument("--n", type=int, default=3000)
     p_label = sub.add_parser("label", help="lancer l'interface d'annotation")
     p_label.add_argument("--annotator", required=True)
+    p_review = sub.add_parser("review", help="confirmer ou corriger des étiquettes suggérées")
+    p_review.add_argument("--annotator", required=True)
+    p_review.add_argument("--suggestions", required=True, help="CSV avec les colonnes comment_id, suggestion")
     args = parser.parse_args()
     if args.command == "sample":
         sample(args.n)
-    else:
+    elif args.command == "label":
         label(args.annotator)
+    else:
+        label(args.annotator, args.suggestions)
 
 
 if __name__ == "__main__":
